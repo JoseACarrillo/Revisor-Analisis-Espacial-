@@ -765,6 +765,70 @@ Valores de referencia aproximados (78 condados, aceptar ±1-2 por versión de Ge
 - HC8488: Box 1.5 ≈ 11, Box 3.0 ≈ 7, >2 DE ≈ 3, Equal Intervals (5) ≈ 75/2/0/0/1.
 - HC8893: Box 1.5 ≈ 11, Box 3.0 ≈ 8, >2 DE ≈ 3, Equal Intervals (5) ≈ 75/1/1/0/1.
 - HR8893: Box 1.5 ≈ 6, Box 3.0 ≈ 2, >2 DE ≈ 2, Equal Intervals (5) ≈ 73/3/1/0/1.`
+    },
+    {
+      id: "prac5_autocorrelacion",
+      titulo: "Práctica #5",
+      subtitulo: "Autocorrelación espacial global y local: Moran, LISA y Geary (Columbus)",
+      rubrica: `RÚBRICA INTERNA — PRÁCTICA #5: AUTOCORRELACIÓN ESPACIAL GLOBAL Y LOCAL (COLUMBUS CRIME, 49 VECINDARIOS)
+Hechos de la base: 49 vecindarios (polígonos) de Columbus, Ohio. CRIME = robos a casa habitación y de vehículos por cada mil hogares; INC = ingreso promedio del hogar (miles de dólares); HOVAL = valor promedio de la vivienda (miles de dólares); POLYID = identificador. Matriz única: Queen de orden 1 con POLYID. En todas las pruebas: 999 permutaciones y p < 0.05.
+IMPORTANTE SOBRE LOS VALORES DE REFERENCIA: son aproximados (réplica con PySAL de los datos de Columbus). Con permutaciones los pseudo p-values y los conteos de clusters marginales varían un poco entre corridas de GeoDa. NO exijas coincidencia exacta: evalúa coherencia interna, signo, orden de magnitud y calidad de la interpretación. Recuerda no revelar de inmediato los valores exactos.
+
+Identidades que debes usar para revisar la coherencia:
+- E[I] = -1/(n-1) = -1/48 ≈ -0.0208 para n = 49. La I de Moran se compara con E[I], NO con 0.
+- Con 999 permutaciones el pseudo p-value mínimo posible es 0.001. Reportar "p = 0" o "p = 0.000" indica que no entiende el pseudo p-value (se calcula como (M+1)/(999+1), donde M es el número de permutaciones iguales o más extremas).
+- Las categorías de LISA suman 49 (HH + LL + LH + HL + No significativo). Las de Local Geary también suman 49.
+- % no cero = (media de vecinos / n) × 100.
+
+Criterios por apartado:
+Parte 1 — Preparación y matriz:
+- 1.1 Descripción: 49 observaciones, geometría de polígonos, tres variables (CRIME, INC, HOVAL) con sus unidades. CRIME NO es una tasa por habitante: son robos por cada mil hogares.
+- 1.2 Matriz Queen de orden 1, con ID = POLYID, guardada como .gal. Error común: crear Rook, orden 2, o usar un ID distinto de POLYID.
+- 1.3 Vecinos (Queen orden 1): media ≈ 4.82, mediana ≈ 4, mínimo 2, máximo 10 (el vecindario con POLYID 20 es el que tiene más vecinos), sin aislados (ningún vecindario con 0 vecinos); % no cero ≈ 9.8%. Acepta pequeñas diferencias por redondeo. Error común: confundir la media de vecinos con el máximo, o decir que hay aislados.
+- 1.4 Mapa de cuantiles (cuartiles) de CRIME: el crimen alto se concentra hacia el centro de la ciudad (cerca del distrito comercial central) y el bajo hacia la periferia. Exige que la hipótesis esté escrita ANTES de calcular estadísticos; si solo describe el mapa después de ver Moran, señálalo.
+
+Parte 2 — I de Moran global univariado (referencia aproximada, matriz Queen, 999 permutaciones):
+- CRIME: I ≈ 0.50, z ≈ 5.5 a 5.7, pseudo p = 0.001.
+- INC: I ≈ 0.42, z ≈ 4.7 a 4.9, pseudo p = 0.001 a 0.002.
+- HOVAL: I ≈ 0.18, z ≈ 2.2, pseudo p ≈ 0.02 a 0.03 (significativa al 0.05, pero la más débil).
+- E[I] ≈ -0.0208 en las tres variables.
+- 2.2 Hipótesis: H0 = distribución espacialmente aleatoria (no hay autocorrelación, I = E[I]); H1 = hay autocorrelación espacial (I ≠ E[I]). Se compara con E[I] = -1/(n-1), no con 0. Error común: decir que se compara con 0.
+- 2.3 Interpretación: las tres son positivas (valores similares tienden a agruparse); la más fuerte es CRIME, seguida de INC; HOVAL es la más débil. Error común: decir que I = 0.50 es "una correlación de 50%" (la I es la pendiente del diagrama de Moran, no exactamente un coeficiente de correlación), o interpretar la magnitud sin mirar el pseudo p-value.
+- 2.4 Diagrama de dispersión de Moran de CRIME: eje X = CRIME estandarizada; eje Y = rezago espacial de CRIME (promedio de los vecinos); cuadrantes: arriba-derecha = High-High, abajo-izquierda = Low-Low (autocorrelación positiva); arriba-izquierda = Low-High y abajo-derecha = High-Low (autocorrelación negativa, valores atípicos espaciales). La pendiente de la recta es la I de Moran. Error común: invertir los ejes o nombrar mal los cuadrantes.
+
+Parte 3 — I de Moran bivariado (referencia aproximada):
+- CRIME (x) con INC rezagado (y): I ≈ -0.43, pseudo p = 0.001. Signo NEGATIVO.
+- CRIME (x) con HOVAL rezagado (y): I ≈ -0.17, pseudo p ≈ 0.05 a 0.07. Es un caso MARGINAL: según las permutaciones puede salir 0.04 o 0.06. Acepta cualquiera de las dos conclusiones si la redacción es prudente; señala si afirma significancia rotunda sin matizar.
+- 3.3 Signo negativo: un vecindario con crimen alto tiende a estar rodeado de vecinos con menor ingreso (y menor valor de vivienda). Si reporta signo positivo, sospecha que invirtió x e y, o que no usó la variable rezagada correcta.
+- 3.4 Diferencia con la univariada: la univariada mide la relación de CRIME con CRIME de los vecinos; la bivariada relaciona CRIME aquí con el INC de los vecinos y mezcla la correlación propia entre variables y el patrón espacial. Una correlación espacial NO implica causalidad: puede haber variables omitidas, causalidad inversa o procesos comunes (ubicación respecto al centro, composición social).
+
+Parte 4 — LISA (Local Moran de CRIME, Queen, 999 permutaciones, p < 0.05). Referencia aproximada:
+- High-High ≈ 11 (estable).
+- Low-Low ≈ 6 a 8 (puede variar de 4 a 9 entre corridas).
+- Low-High ≈ 1 y High-Low ≈ 1.
+- No significativo ≈ 28 a 30. Total de significativos ≈ 19 a 21.
+- Vecindarios High-High (muy estables): POLYID 11, 15, 16, 18, 24, 25, 26, 28, 29, 30, 37. Low-Low (más estables): 23, 32, 36, 39, 40; con significancia marginal pueden entrar o salir 31, 34 y 46. Low-High: 7. High-Low: 17. NO exijas coincidencia exacta de las listas: revisa que sean coherentes con su propio mapa y que la tabla sume 49.
+- 4.4 Interpretación: los clusters High-High están hacia el centro de la ciudad (cerca del distrito comercial central), donde el ingreso es bajo; los Low-Low están en la periferia, donde el ingreso es mayor. Low-High = vecindario con crimen bajo rodeado de vecinos con crimen alto; High-Low = crimen alto rodeado de vecinos con crimen bajo (valores atípicos espaciales). Error común: decir que un cluster significa "causa" o que High-High es un solo vecindario con crimen alto (es un vecindario Y sus vecinos).
+- 4.5 Significancia: debe distinguir en el mapa de significancia los niveles 0.05 y 0.01 y listar los vecindarios que solo llegan a 0.05. Revisa coherencia con su propio mapa, no una lista exacta.
+- Matiz opcional de calidad: con 49 pruebas simultáneas al 0.05 se esperan algunos falsos positivos; el LISA es exploratorio.
+
+Parte 5 — Local Geary de CRIME y comparación (referencia APROXIMADA; la clasificación de GeoDa puede diferir en 2 o 3 unidades):
+- High-High ≈ 8 a 10 y Low-Low ≈ 8 a 10; Other Positive ≈ 0 a 2; Negative ≈ 0 a 1; No significativo ≈ 30 a 32. Debe sumar 49. Total de significativos ≈ 17 a 19.
+- Coinciden en ambos métodos aproximadamente 13 vecindarios; algunos son significativos solo con LISA y otros solo con Local Geary. No exijas listas exactas; exige que la lista de "ambos" y "solo uno" sea coherente con sus dos mapas.
+- 5.4 Explicación: LISA se basa en el producto de desviaciones respecto a la media (covarianza) y clasifica por cuadrante respecto a la media; Local Geary se basa en diferencias al cuadrado entre vecinos (disimilitud). Por eso los mapas pueden no coincidir: Local Geary detecta vecindarios muy parecidos a sus vecinos aunque no estén lejos de la media y no depende de la posición respecto a la media; además distingue Other Positive y Negative. Aporta una segunda opinión sobre la robustez de los clusters. Error común: decir que uno de los dos "es incorrecto".
+
+Parte 6 — Conclusión (máximo 150 palabras):
+- Debe responder las cuatro preguntas: (1) sí existe autocorrelación espacial positiva significativa en el crimen; (2) tipo: positiva; (3) dónde: crimen alto hacia el centro, bajo hacia la periferia; (4) relación con ingreso y valor de vivienda: negativa, clara con el ingreso y más débil y marginal con el valor de la vivienda.
+- Debe matizar: asociación espacial no es causalidad, 49 vecindarios, una sola matriz de pesos, un solo año, resultados exploratorios. Si pasa de 150 palabras, indícalo.
+- Entrega: archivo Word con respuestas y capturas (mapas, diagrama de dispersión de Moran) más el archivo .gal. Si faltan capturas o el .gal, dilo en "Apartados que faltan".
+
+Errores graves a vigilar:
+1. Matriz distinta de Queen orden 1, o sin usar POLYID.
+2. No usar 999 permutaciones ni p < 0.05 como pidió la práctica.
+3. Comparar la I con 0 en vez de con E[I] = -1/(n-1), o reportar pseudo p = 0.000.
+4. Interpretar la I como correlación de Pearson, o ignorar el pseudo p-value.
+5. Invertir x e y en el Moran bivariado, o afirmar causalidad a partir de la correlación espacial.
+6. Tablas de LISA o Geary que no suman 49.`
     }
   ]
 };
@@ -904,6 +968,74 @@ function renderValidator() {
         </div>
       </div>
     `;
+  } else if (currentPracticeId === "prac5_autocorrelacion") {
+    container.innerHTML = `
+      <div class="geoda-guide">
+        <strong>📍 ¿De dónde sacar estos datos en GeoDa?</strong>
+        1) <code>Tools → Weights Manager</code>: <code># observations</code> y <code>mean neighbors</code> de tu matriz Queen de orden 1.<br>
+        2) <code>Space → Univariate Moran's I</code>: I de Moran y <code>E[I]</code> aparecen en la parte inferior del diagrama (usa 999 permutaciones).<br>
+        3) <code>Space → Bivariate Moran's I</code>: el valor de I aparece sobre el diagrama.<br>
+        4) LISA y Local Geary: el número de vecindarios por categoría aparece en la leyenda del mapa de clusters (entre paréntesis).
+      </div>
+      <div class="val-grid">
+        <div class="field">
+          <label>Total observaciones (n)</label>
+          <span class="help-text">Dato <code># observations</code> de tu capa Columbus.</span>
+          <input type="number" id="v5_n" placeholder="Ej. 49" oninput="runValidation()">
+        </div>
+        <div class="field">
+          <label>Media de vecinos (Queen orden 1)</label>
+          <span class="help-text">Dato <code>mean neighbors</code> de tu matriz.</span>
+          <input type="number" step="any" id="v5_qmean" placeholder="Ej. 4.82" oninput="runValidation()">
+        </div>
+        <div class="field">
+          <label>I de Moran de CRIME</label>
+          <span class="help-text">Valor de la I univariada de CRIME.</span>
+          <input type="number" step="any" id="v5_iC" placeholder="Ej. 0.50" oninput="runValidation()">
+        </div>
+        <div class="field">
+          <label>E[I] reportado</label>
+          <span class="help-text">Valor esperado <code>E[I]</code> bajo aleatoriedad espacial.</span>
+          <input type="number" step="any" id="v5_eI" placeholder="Ej. -0.02" oninput="runValidation()">
+        </div>
+        <div class="field">
+          <label>I de Moran de INC</label>
+          <span class="help-text">Valor de la I univariada de INC.</span>
+          <input type="number" step="any" id="v5_iI" placeholder="Ej. 0.42" oninput="runValidation()">
+        </div>
+        <div class="field">
+          <label>I de Moran de HOVAL</label>
+          <span class="help-text">Valor de la I univariada de HOVAL.</span>
+          <input type="number" step="any" id="v5_iH" placeholder="Ej. 0.18" oninput="runValidation()">
+        </div>
+        <div class="field">
+          <label>I bivariada CRIME (x) – INC (y)</label>
+          <span class="help-text">Valor de la I bivariada (con signo).</span>
+          <input type="number" step="any" id="v5_bvInc" placeholder="Ej. -0.43" oninput="runValidation()">
+        </div>
+        <div class="field">
+          <label>I bivariada CRIME (x) – HOVAL (y)</label>
+          <span class="help-text">Valor de la I bivariada (con signo).</span>
+          <input type="number" step="any" id="v5_bvHov" placeholder="Ej. -0.17" oninput="runValidation()">
+        </div>
+      </div>
+      <p style="font-size:0.88rem; color:var(--muted); margin:1rem 0 0.4rem;"><strong>LISA de CRIME</strong> (número de vecindarios por categoría):</p>
+      <div class="val-grid">
+        <div class="field"><label>High-High</label><input type="number" id="v5_l_hh" oninput="runValidation()"></div>
+        <div class="field"><label>Low-Low</label><input type="number" id="v5_l_ll" oninput="runValidation()"></div>
+        <div class="field"><label>Low-High</label><input type="number" id="v5_l_lh" oninput="runValidation()"></div>
+        <div class="field"><label>High-Low</label><input type="number" id="v5_l_hl" oninput="runValidation()"></div>
+        <div class="field"><label>No significativo</label><input type="number" id="v5_l_ns" oninput="runValidation()"></div>
+      </div>
+      <p style="font-size:0.88rem; color:var(--muted); margin:1rem 0 0.4rem;"><strong>Local Geary de CRIME</strong> (número de vecindarios por categoría):</p>
+      <div class="val-grid">
+        <div class="field"><label>High-High</label><input type="number" id="v5_g_hh" oninput="runValidation()"></div>
+        <div class="field"><label>Low-Low</label><input type="number" id="v5_g_ll" oninput="runValidation()"></div>
+        <div class="field"><label>Other Positive</label><input type="number" id="v5_g_op" oninput="runValidation()"></div>
+        <div class="field"><label>Negative</label><input type="number" id="v5_g_neg" oninput="runValidation()"></div>
+        <div class="field"><label>No significativo</label><input type="number" id="v5_g_ns" oninput="runValidation()"></div>
+      </div>
+    `;
   } else {
     container.innerHTML = `
       <div class="geoda-guide">
@@ -1008,6 +1140,58 @@ function runValidation() {
       if (eq1 >= 70 && eq1 <= 78) {
         addMsg("ok", `✅ <strong>Conteo coherente en Equal Intervals (${eq1}/78):</strong> Nota cómo casi todos los condados quedan agrupados en la primera categoría debido al sesgo.`, `Equal intervals cat 1 = ${eq1}/78.`);
       }
+    }
+  } else if (currentPracticeId === "prac5_autocorrelacion") {
+    const g = id => parseFloat(document.getElementById(id)?.value);
+    const n = g("v5_n"), qm = g("v5_qmean"), iC = g("v5_iC"), eI = g("v5_eI"), iI = g("v5_iI"), iH = g("v5_iH");
+    const bvI = g("v5_bvInc"), bvH = g("v5_bvHov");
+
+    if (!isNaN(n)) {
+      if (n === 49) addMsg("ok", `✅ <strong>Total de observaciones correcto:</strong> 49 vecindarios.`, `n=49 correcto.`);
+      else addMsg("err", `⚠️ <strong>Revisa el total de observaciones:</strong> la base Columbus crime tiene 49 vecindarios (reportaste ${n}).`, `Reportó n=${n} en vez de 49.`);
+    }
+    if (!isNaN(qm)) {
+      if (Math.abs(qm - 4.82) <= 0.1) addMsg("ok", `✅ <strong>Media de vecinos coherente con Queen de orden 1</strong> (${qm}).`, `Media de vecinos Queen orden 1 coherente (${qm}).`);
+      else addMsg("warn", `⚠️ <strong>Revisa tu matriz:</strong> la media de vecinos (${qm}) no coincide con lo esperado para Queen de orden 1 en Columbus. Verifica que no sea Rook, de orden 2, ni que hayas usado otro identificador distinto de POLYID.`, `Media de vecinos ${qm} no coincide con lo esperado para Queen orden 1 (~4.82).`);
+    }
+    if (!isNaN(eI) && !isNaN(n) && n > 1) {
+      const expected = -1 / (n - 1);
+      if (Math.abs(eI - expected) <= 0.002) addMsg("ok", `✅ <strong>E[I] correcto:</strong> -1/(n-1) = ${expected.toFixed(4)}.`, `E[I] coherente (${eI} vs ${expected.toFixed(4)}).`);
+      else addMsg("err", `⚠️ <strong>Revisa E[I]:</strong> bajo aleatoriedad espacial E[I] = -1/(n-1) = <strong>${expected.toFixed(4)}</strong> (reportaste ${eI}). Recuerda que la I se compara con E[I], no con 0.`, `E[I] reportado ${eI}, esperado -1/(n-1)=${expected.toFixed(4)}.`);
+    }
+    [["CRIME", iC], ["INC", iI], ["HOVAL", iH]].forEach(([nm, v]) => {
+      if (!isNaN(v) && (v < -1 || v > 1)) addMsg("err", `⚠️ <strong>I de ${nm} fuera de rango:</strong> con pesos estandarizados por filas la I queda prácticamente entre -1 y 1 (reportaste ${v}). Revisa la captura.`, `I de Moran de ${nm} fuera de rango (${v}).`);
+    });
+    if (!isNaN(iC) && iC >= -1 && iC <= 1) {
+      if (Math.abs(iC - 0.50) <= 0.04) addMsg("ok", `✅ <strong>I de CRIME coherente (${iC}):</strong> autocorrelación positiva moderada-fuerte. Recuerda explicar el signo, la magnitud y el pseudo p-value.`, `I de Moran de CRIME coherente (${iC}).`);
+      else addMsg("warn", `⚠️ <strong>Revisa la I de CRIME (${iC}):</strong> no coincide con lo esperado para Queen de orden 1 con 999 permutaciones. Verifica la matriz y la variable.`, `I de Moran de CRIME ${iC} no coincide con lo esperado (~0.50).`);
+    }
+    if (!isNaN(iC) && !isNaN(iI) && !isNaN(iH)) {
+      if (iC > iI && iI > iH) addMsg("ok", `✅ <strong>Orden de las I coherente:</strong> CRIME > INC > HOVAL.`, `Orden de I coherente (CRIME > INC > HOVAL).`);
+      else addMsg("warn", `⚠️ <strong>Revisa el orden de tus tres I:</strong> en estos datos la autocorrelación más fuerte corresponde a CRIME, luego INC y la más débil a HOVAL.`, `Orden de I inesperado: CRIME=${iC}, INC=${iI}, HOVAL=${iH}.`);
+    }
+    if (!isNaN(bvI)) {
+      if (bvI < 0) addMsg("ok", `✅ <strong>Signo de la I bivariada CRIME–INC coherente (negativo):</strong> los vecindarios con más crimen tienden a rodear de vecinos con menos ingreso.`, `I bivariada CRIME-INC con signo negativo (${bvI}).`);
+      else addMsg("err", `⚠️ <strong>Revisa el signo de CRIME–INC:</strong> reportaste ${bvI}. Verifica cuál variable pusiste en el eje x y cuál como variable rezagada (CRIME en x, INC rezagado en y).`, `I bivariada CRIME-INC con signo positivo (${bvI}); sospecha de variables invertidas.`);
+    }
+    if (!isNaN(bvH)) {
+      if (bvH < 0) addMsg("ok", `✅ <strong>Signo de CRIME–HOVAL coherente (negativo).</strong> Ojo: su significancia es marginal, redacta con prudencia.`, `I bivariada CRIME-HOVAL con signo negativo (${bvH}).`);
+      else addMsg("err", `⚠️ <strong>Revisa el signo de CRIME–HOVAL:</strong> reportaste ${bvH}. Verifica el orden de las variables (CRIME en x, HOVAL rezagado en y).`, `I bivariada CRIME-HOVAL con signo positivo (${bvH}); sospecha de variables invertidas.`);
+    }
+
+    const lisa = ["v5_l_hh", "v5_l_ll", "v5_l_lh", "v5_l_hl", "v5_l_ns"].map(g);
+    if (lisa.every(x => !isNaN(x))) {
+      const total = lisa.reduce((a, b) => a + b, 0);
+      if (total === 49) addMsg("ok", `✅ <strong>La tabla de LISA suma 49</strong>, como debe ser.`, `Tabla LISA suma 49.`);
+      else addMsg("err", `⚠️ <strong>Tu tabla de LISA suma ${total}</strong>, pero deben ser 49 vecindarios. Revisa la leyenda del mapa de clusters.`, `Tabla LISA suma ${total} en vez de 49.`);
+      const sig = lisa[0] + lisa[1] + lisa[2] + lisa[3];
+      if (total === 49 && (sig < 15 || sig > 25)) addMsg("warn", `⚠️ <strong>Número de significativos en LISA (${sig}) poco habitual:</strong> verifica que usaste 999 permutaciones, p < 0.05 y la matriz Queen de orden 1.`, `LISA con ${sig} significativos (esperado ~19-21).`);
+    }
+    const gea = ["v5_g_hh", "v5_g_ll", "v5_g_op", "v5_g_neg", "v5_g_ns"].map(g);
+    if (gea.every(x => !isNaN(x))) {
+      const total = gea.reduce((a, b) => a + b, 0);
+      if (total === 49) addMsg("ok", `✅ <strong>La tabla de Local Geary suma 49</strong>, como debe ser.`, `Tabla Local Geary suma 49.`);
+      else addMsg("err", `⚠️ <strong>Tu tabla de Local Geary suma ${total}</strong>, pero deben ser 49 vecindarios. Revisa la leyenda del mapa.`, `Tabla Local Geary suma ${total} en vez de 49.`);
     }
   }
 
